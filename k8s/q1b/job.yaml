@@ -1,0 +1,28 @@
+# Q1(b) 1 - One-time background task: seed initial votes and verify the app is healthy
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: catsdogs-seed-job
+  namespace: catsdogs
+spec:
+  completions: 1
+  backoffLimit: 3                 # retry up to 3 times if the task fails
+  ttlSecondsAfterFinished: 3600   # clean up the finished job after 1 hour
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: seed
+          image: curlimages/curl:8.11.1
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              echo "[seed-job] checking application health..."
+              curl -sf http://catsdogs-svc/health
+              echo
+              echo "[seed-job] seeding initial votes..."
+              for i in 1 2 3; do curl -s -X POST -H 'accept: application/json' http://catsdogs-svc/vote/cats; echo; done
+              for i in 1 2; do curl -s -X POST -H 'accept: application/json' http://catsdogs-svc/vote/dogs; echo; done
+              echo "[seed-job] done. Current results:"
+              curl -s http://catsdogs-svc/api/results
+              echo

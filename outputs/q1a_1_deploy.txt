@@ -1,0 +1,18 @@
+$ kubectl apply -f k8s/namespace.yaml -f k8s/deployment.yaml -f k8s/service.yaml
+namespace/catsdogs created
+deployment.apps/catsdogs created
+service/catsdogs-svc created
+
+$ kubectl get deployments -n catsdogs
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+catsdogs   2/2     2            2           22s
+
+$ kubectl get pods -n catsdogs -o wide
+NAME                      READY   STATUS    RESTARTS   AGE   IP           NODE                    NOMINATED NODE   READINESS GATES
+catsdogs-f848597f-g2kfv   1/1     Running   0          23s   10.244.0.6   desktop-control-plane   <none>           <none>
+catsdogs-f848597f-k7h7k   1/1     Running   0          23s   10.244.0.5   desktop-control-plane   <none>           <none>
+
+$ kubectl get svc -n catsdogs
+NAME           TYPE       CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+catsdogs-svc   NodePort   10.96.162.207   <none>        80:30080/TCP   23s
+

@@ -1,0 +1,37 @@
+$ kubectl scale deployment catsdogs --replicas=0 -n catsdogs
+deployment.apps/catsdogs scaled
+
+$ kubectl get deployment catsdogs -n catsdogs
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+catsdogs   2/0     2            2           65m
+
+$ curl -s http://localhost:9091/api/v1/alerts | python -c "import json,sys; [print(a['labels']['alertname'], a['labels']['severity'], a['state'], a['activeAt']) for a in json.load(sys.stdin)['data']['alerts'] if a['labels'].get('team')=='ops']"
+CatsDogsAppDown critical pending 2026-12-14T04:23:43.775527045Z
+
+$ kubectl logs -n monitoring deploy/alert-webhook
+ops-team webhook listening on :5001
+[2026-12-14 04:09:59] NOTIFICATION to ops-team: FIRING   CatsDogsTargetDown severity=warning - Cats vs Dogs pod catsdogs-5f7d679797-qtq6l is not responding
+[2026-12-14 04:10:29] NOTIFICATION to ops-team: RESOLVED CatsDogsTargetDown severity=warning - Cats vs Dogs pod catsdogs-5f7d679797-qtq6l is not responding
+[2026-12-14 04:10:29] NOTIFICATION to ops-team: RESOLVED CatsDogsTargetDown severity=warning - Cats vs Dogs pod catsdogs-5f7d679797-kczwd is not responding
+
+$ kubectl get deployment catsdogs -n catsdogs
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+catsdogs   0/0     0            0           67m
+
+$ curl -s http://localhost:9091/api/v1/alerts | python -c "import json,sys; [print(a['labels']['alertname'], a['labels']['severity'], a['state'], a['activeAt']) for a in json.load(sys.stdin)['data']['alerts'] if a['labels'].get('team')=='ops']"
+CatsDogsAppDown critical firing 2026-12-14T04:23:43.775527045Z
+
+$ curl -s http://localhost:9094/api/v2/alerts | python -c "import json,sys; [print(a['labels']['alertname'], a['status']['state'], a['receivers'][0]['name'], a['annotations']['summary']) for a in json.load(sys.stdin)]"
+CatsDogsAppDown active ops-team-webhook Cats vs Dogs application is DOWN
+InfoInhibitor suppressed null Info-level alert inhibition.
+KubeAPIErrorBudgetBurn active null The Kube API server is burning too much error budget.
+KubeAPIErrorBudgetBurn active null The Kube API server is burning too much error budget.
+Watchdog active null An alert that should always be firing to certify that Alertmanager is working properly.
+
+$ kubectl logs -n monitoring deploy/alert-webhook
+ops-team webhook listening on :5001
+[2026-12-14 04:09:59] NOTIFICATION to ops-team: FIRING   CatsDogsTargetDown severity=warning - Cats vs Dogs pod catsdogs-5f7d679797-qtq6l is not responding
+[2026-12-14 04:10:29] NOTIFICATION to ops-team: RESOLVED CatsDogsTargetDown severity=warning - Cats vs Dogs pod catsdogs-5f7d679797-qtq6l is not responding
+[2026-12-14 04:10:29] NOTIFICATION to ops-team: RESOLVED CatsDogsTargetDown severity=warning - Cats vs Dogs pod catsdogs-5f7d679797-kczwd is not responding
+[2026-12-14 04:24:36] NOTIFICATION to ops-team: FIRING   CatsDogsAppDown severity=critical - Cats vs Dogs application is DOWN
+

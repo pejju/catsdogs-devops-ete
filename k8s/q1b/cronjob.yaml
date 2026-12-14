@@ -1,0 +1,30 @@
+# Q1(b) 2 - Scheduled maintenance / data-cleanup task (every 2 minutes for the demo;
+# in production this would be e.g. "0 2 * * *" = every night at 02:00)
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: catsdogs-cleanup-cron
+  namespace: catsdogs
+spec:
+  schedule: "*/2 * * * *"
+  concurrencyPolicy: Forbid          # do not start a new run while the previous one is running
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 1
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          restartPolicy: OnFailure
+          containers:
+            - name: cleanup
+              image: curlimages/curl:8.11.1
+              command: ["/bin/sh", "-c"]
+              args:
+                - |
+                  echo "[cleanup] $(date) starting maintenance task"
+                  echo "[cleanup] taking snapshot of vote results for archive:"
+                  curl -s http://catsdogs-svc/api/results
+                  echo
+                  echo "[cleanup] removing temporary files older than 1 day from /tmp"
+                  find /tmp -type f -mtime +1 -print -delete
+                  echo "[cleanup] maintenance finished"

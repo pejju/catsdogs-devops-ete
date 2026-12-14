@@ -1,0 +1,32 @@
+# Default values for the catsdogs chart
+replicaCount: 2
+
+image:
+  repository: prajwalkt123/catsdogs
+  tag: v2
+  pullPolicy: IfNotPresent
+
+service:
+  type: NodePort
+  port: 80
+  targetPort: 3000
+  nodePort: 30081
+
+# non-sensitive configuration -> ConfigMap
+config:
+  title: "Cats vs Dogs (Helm)"
+  color: "#0d9488"
+  logLevel: info
+
+# sample credentials -> Secret (override with --set in real use)
+db:
+  username: catsdogs_user
+  password: SamplePass_123
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi

@@ -1,0 +1,68 @@
+# Q1(b) 3 & 4 - Deployment that injects the ConfigMap and the Secret into the Pods
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catsdogs
+  namespace: catsdogs
+  labels:
+    app: catsdogs
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: catsdogs
+  template:
+    metadata:
+      labels:
+        app: catsdogs
+    spec:
+      containers:
+        - name: catsdogs
+          image: prajwalkt123/catsdogs:v2
+          ports:
+            - containerPort: 3000
+          # all keys of the ConfigMap become environment variables
+          envFrom:
+            - configMapRef:
+                name: catsdogs-config
+          # individual keys of the Secret become environment variables
+          env:
+            - name: DB_USERNAME
+              valueFrom:
+                secretKeyRef:
+                  name: catsdogs-db-secret
+                  key: DB_USERNAME
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: catsdogs-db-secret
+                  key: DB_PASSWORD
+          volumeMounts:
+            - name: config-file
+              mountPath: /etc/catsdogs          # app.properties appears here
+              readOnly: true
+            - name: db-secret
+              mountPath: /etc/secrets           # secret files, readable only by the container
+              readOnly: true
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "64Mi"
+            limits:
+              cpu: "250m"
+              memory: "128Mi"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3000
+      volumes:
+        - name: config-file
+          configMap:
+            name: catsdogs-config
+            items:
+              - key: app.properties
+                path: app.properties
+        - name: db-secret
+          secret:
+            secretName: catsdogs-db-secret
+            defaultMode: 0400

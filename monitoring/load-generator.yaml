@@ -1,0 +1,32 @@
+# Q2(b) 4 - traffic generator used to create normal traffic and to simulate a high-traffic spike
+# normal traffic : replicas: 1
+# traffic spike  : kubectl scale deploy/load-generator -n catsdogs --replicas=6
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: load-generator
+  namespace: catsdogs
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: load-generator }
+  template:
+    metadata:
+      labels: { app: load-generator }
+    spec:
+      containers:
+        - name: load
+          image: curlimages/curl:8.11.1
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              while true; do
+                curl -s -o /dev/null http://catsdogs-svc/
+                curl -s -o /dev/null -X POST http://catsdogs-svc/vote/cats
+                curl -s -o /dev/null -X POST http://catsdogs-svc/vote/dogs
+                curl -s -o /dev/null http://catsdogs-svc/api/results
+                sleep ${PAUSE:-0.5}
+              done
+          env:
+            - name: PAUSE
+              value: "0.5"

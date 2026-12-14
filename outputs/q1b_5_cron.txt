@@ -1,0 +1,16 @@
+$ kubectl get cronjobs -n catsdogs
+NAME                    SCHEDULE      TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+catsdogs-cleanup-cron   */2 * * * *   <none>     False     0        73s             2m5s
+
+$ kubectl get jobs -n catsdogs
+NAME                             STATUS     COMPLETIONS   DURATION   AGE
+catsdogs-cleanup-cron-29953648   Complete   1/1           4s         73s
+catsdogs-seed-job                Complete   1/1           14s        2m5s
+
+$ kubectl logs job.batch/catsdogs-cleanup-cron-29953648 -n catsdogs
+[cleanup] Mon Dec 14 03:28:01 UTC 2026 starting maintenance task
+[cleanup] taking snapshot of vote results for archive:
+{"cats":1,"dogs":1}
+[cleanup] removing temporary files older than 1 day from /tmp
+[cleanup] maintenance finished
+

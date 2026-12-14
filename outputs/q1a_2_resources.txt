@@ -1,0 +1,12 @@
+$ kubectl get deploy catsdogs -n catsdogs -o jsonpath='{.spec.template.spec.containers[0].resources}' ; echo
+{"limits":{"cpu":"250m","memory":"128Mi"},"requests":{"cpu":"100m","memory":"64Mi"}}
+
+$ kubectl describe deploy catsdogs -n catsdogs | grep -A6 -E 'Limits'
+    Limits:
+      cpu:     250m
+      memory:  128Mi
+    Requests:
+      cpu:         100m
+      memory:      64Mi
+    Liveness:      http-get http://:3000/health delay=10s timeout=1s period=10s #success=1 #failure=3
+

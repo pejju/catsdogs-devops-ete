@@ -1,0 +1,14 @@
+$ kubectl scale deployment catsdogs --replicas=4 -n catsdogs
+deployment.apps/catsdogs scaled
+
+$ kubectl get deployments -n catsdogs
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+catsdogs   4/4     4            4           6m26s
+
+$ kubectl get pods -n catsdogs
+NAME                      READY   STATUS    RESTARTS   AGE
+catsdogs-f848597f-g2kfv   1/1     Running   0          6m26s
+catsdogs-f848597f-k7h7k   1/1     Running   0          6m26s
+catsdogs-f848597f-nvcdk   1/1     Running   0          14s
+catsdogs-f848597f-rqhb9   1/1     Running   0          14s
+

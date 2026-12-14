@@ -1,0 +1,16 @@
+# Q1(b) 3 - ConfigMap with non-sensitive application configuration
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: catsdogs-config
+  namespace: catsdogs
+data:
+  APP_TITLE: "Cats vs Dogs - Production"
+  APP_COLOR: "#e11d48"
+  LOG_LEVEL: "info"
+  MONGO_DB: "catsdogs"
+  # a whole file can also be stored and mounted into the pod
+  app.properties: |
+    voting.enabled=true
+    voting.options=cats,dogs
+    results.refresh.seconds=5

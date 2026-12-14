@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "catsdogs.fullname" . }}
+  labels:
+    {{- include "catsdogs.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      app: {{ include "catsdogs.fullname" . }}
+  template:
+    metadata:
+      labels:
+        app: {{ include "catsdogs.fullname" . }}
+      annotations:
+        # restart pods automatically when the ConfigMap changes on "helm upgrade"
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+    spec:
+      containers:
+        - name: catsdogs
+          image: "{{ .Values.image.repository }}:{{ .Values.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          ports:
+            - containerPort: {{ .Values.service.targetPort }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "catsdogs.fullname" . }}-config
+            - secretRef:
+                name: {{ include "catsdogs.fullname" . }}-db
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: {{ .Values.service.targetPort }}

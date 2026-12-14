@@ -1,0 +1,24 @@
+$ kubectl apply -f k8s/q1b/job.yaml -f k8s/q1b/cronjob.yaml
+job.batch/catsdogs-seed-job created
+cronjob.batch/catsdogs-cleanup-cron created
+
+$ kubectl get jobs -n catsdogs
+NAME                STATUS     COMPLETIONS   DURATION   AGE
+catsdogs-seed-job   Complete   1/1           14s        15s
+
+$ kubectl logs job/catsdogs-seed-job -n catsdogs
+[seed-job] checking application health...
+{"status":"UP","version":"v2"}
+[seed-job] seeding initial votes...
+{"cats":1,"dogs":0}
+{"cats":1,"dogs":0}
+{"cats":2,"dogs":0}
+{"cats":1,"dogs":1}
+{"cats":2,"dogs":1}
+[seed-job] done. Current results:
+{"cats":2,"dogs":1}
+
+$ kubectl get cronjobs -n catsdogs
+NAME                    SCHEDULE      TIMEZONE   SUSPEND   ACTIVE   LAST SCHEDULE   AGE
+catsdogs-cleanup-cron   */2 * * * *   <none>     False     0        <none>          16s
+

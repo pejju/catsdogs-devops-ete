@@ -1,0 +1,40 @@
+$ helm upgrade catsdogs-release ./helm/catsdogs -n catsdogs-helm --set config.title='Cats vs Dogs (Helm Upgraded)' --set config.color='#ea580c' --set replicaCount=3
+Release "catsdogs-release" has been upgraded. Happy Helming!
+NAME: catsdogs-release
+LAST DEPLOYED: Mon Dec 14 08:58:19 2026
+NAMESPACE: catsdogs-helm
+STATUS: deployed
+REVISION: 2
+DESCRIPTION: Upgrade complete
+TEST SUITE: None
+NOTES:
+Cats vs Dogs deployed as release "catsdogs-release" (image prajwalkt123/catsdogs:v2).
+Access it with:
+  kubectl port-forward -n catsdogs-helm svc/catsdogs-release-catsdogs 8091:80
+  then open http://localhost:8091
+
+$ helm list -n catsdogs-helm
+NAME            	NAMESPACE    	REVISION	UPDATED                              	STATUS  	CHART         	APP VERSION
+catsdogs-release	catsdogs-helm	2       	2026-12-14 08:58:19.8638444 +0530 IST	deployed	catsdogs-0.1.0	v2         
+
+$ helm history catsdogs-release -n catsdogs-helm
+REVISION	UPDATED                 	STATUS    	CHART         	APP VERSION	DESCRIPTION     
+1       	Mon Dec 14 08:57:47 2026	superseded	catsdogs-0.1.0	v2         	Install complete
+2       	Mon Dec 14 08:58:19 2026	deployed  	catsdogs-0.1.0	v2         	Upgrade complete
+
+$ helm get values catsdogs-release -n catsdogs-helm
+USER-SUPPLIED VALUES:
+config:
+  color: '#ea580c'
+  title: Cats vs Dogs (Helm Upgraded)
+replicaCount: 3
+
+$ kubectl get pods -n catsdogs-helm
+NAME                                         READY   STATUS        RESTARTS   AGE
+catsdogs-release-catsdogs-5b9f57bdb-4r54v    1/1     Running       0          14s
+catsdogs-release-catsdogs-5b9f57bdb-9t8mp    1/1     Running       0          40s
+catsdogs-release-catsdogs-5b9f57bdb-ps2fc    1/1     Running       0          26s
+catsdogs-release-catsdogs-68fd5c8d65-cflrr   1/1     Terminating   0          73s
+catsdogs-release-catsdogs-68fd5c8d65-jf2r2   1/1     Terminating   0          73s
+catsdogs-release-catsdogs-68fd5c8d65-nx788   1/1     Terminating   0          40s
+

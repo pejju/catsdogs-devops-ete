@@ -1,0 +1,11 @@
+$ kubectl scale deployment catsdogs --replicas=2 -n catsdogs
+deployment.apps/catsdogs scaled
+
+$ kubectl get deployment catsdogs -n catsdogs
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE
+catsdogs   0/2     0            0           73m
+
+$ kubectl logs -n monitoring deploy/alert-webhook --tail 2
+[2026-12-14 04:25:41] NOTIFICATION to ops-team: RESOLVED CatsDogsAppDown severity=critical - Cats vs Dogs application is DOWN
+[2026-12-14 04:26:39] NOTIFICATION to ops-team: FIRING   CatsDogsAppDown severity=critical - Cats vs Dogs application is DOWN
+

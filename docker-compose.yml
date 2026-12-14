@@ -1,0 +1,42 @@
+# Q3 - Node.js app + MongoDB with Docker Compose (custom network + persistent volume)
+services:
+  mongo:
+    image: mongo:7
+    container_name: catsdogs-mongo
+    restart: unless-stopped
+    environment:
+      MONGO_INITDB_DATABASE: catsdogs
+    volumes:
+      - mongo-data:/data/db              # persistent storage for the database
+    networks:
+      - catsdogs-net
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build: ./app
+    image: prajwalkt123/catsdogs:v2      # same image that is pushed to Docker Hub
+    container_name: catsdogs-app
+    restart: unless-stopped
+    ports:
+      - "3001:3000"                       # host:container
+    environment:
+      PORT: 3000
+      MONGO_URL: mongodb://mongo:27017    # "mongo" resolves via the compose network
+      MONGO_DB: catsdogs
+      APP_TITLE: "Cats vs Dogs (Docker Compose)"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    networks:
+      - catsdogs-net
+
+networks:
+  catsdogs-net:
+    driver: bridge
+
+volumes:
+  mongo-data:

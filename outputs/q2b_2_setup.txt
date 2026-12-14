@@ -1,0 +1,33 @@
+$ kubectl apply -f monitoring/alert-rules.yaml -f monitoring/alert-webhook.yaml -f monitoring/grafana-dashboard-configmap.yaml
+prometheusrule.monitoring.coreos.com/catsdogs-alerts created
+configmap/alert-webhook-code created
+deployment.apps/alert-webhook created
+service/alert-webhook created
+configmap/catsdogs-dashboard created
+
+$ kubectl get pods -n monitoring
+NAME                                                     READY   STATUS    RESTARTS        AGE
+alert-webhook-b85f9f66-76mpl                             1/1     Running   0               118s
+alertmanager-monitoring-kube-prometheus-alertmanager-0   2/2     Running   0               10m
+monitoring-grafana-744955b455-tkg5p                      3/3     Running   1 (4m10s ago)   11m
+monitoring-kube-prometheus-operator-7465fdcc58-ppkdx     1/1     Running   1 (95s ago)     11m
+monitoring-kube-state-metrics-68f6687ff8-78dmn           1/1     Running   0               11m
+monitoring-prometheus-node-exporter-8kt8j                1/1     Running   0               11m
+prometheus-monitoring-kube-prometheus-prometheus-0       2/2     Running   0               10m
+
+$ kubectl get svc -n monitoring
+NAME                                      TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)                      AGE
+alert-webhook                             ClusterIP   10.96.17.19     <none>        5001/TCP                     2m1s
+alertmanager-operated                     ClusterIP   None            <none>        9093/TCP,9094/TCP,9094/UDP   10m
+monitoring-grafana                        ClusterIP   10.96.87.54     <none>        80/TCP                       11m
+monitoring-kube-prometheus-alertmanager   ClusterIP   10.96.229.142   <none>        9093/TCP,8080/TCP            11m
+monitoring-kube-prometheus-operator       ClusterIP   10.96.103.183   <none>        443/TCP                      11m
+monitoring-kube-prometheus-prometheus     ClusterIP   10.96.245.88    <none>        9090/TCP,8080/TCP            11m
+monitoring-kube-state-metrics             ClusterIP   10.96.94.199    <none>        8080/TCP                     11m
+monitoring-prometheus-node-exporter       ClusterIP   10.96.244.182   <none>        9100/TCP                     11m
+prometheus-operated                       ClusterIP   None            <none>        9090/TCP                     10m
+
+$ kubectl get prometheusrules -n monitoring catsdogs-alerts
+NAME              AGE
+catsdogs-alerts   2m4s
+

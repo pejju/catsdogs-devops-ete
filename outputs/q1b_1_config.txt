@@ -1,0 +1,46 @@
+$ kubectl apply -f k8s/q1b/configmap.yaml -f k8s/q1b/secret.yaml -f k8s/q1b/deployment-with-config.yaml
+configmap/catsdogs-config created
+secret/catsdogs-db-secret created
+deployment.apps/catsdogs configured
+
+$ kubectl get configmap,secret -n catsdogs
+NAME                         DATA   AGE
+configmap/catsdogs-config    5      27s
+configmap/kube-root-ca.crt   1      9m6s
+
+NAME                        TYPE     DATA   AGE
+secret/catsdogs-db-secret   Opaque   2      27s
+
+$ kubectl describe secret catsdogs-db-secret -n catsdogs
+Name:         catsdogs-db-secret
+Namespace:    catsdogs
+Labels:       <none>
+Annotations:  <none>
+
+Type:  Opaque
+
+Data
+====
+DB_PASSWORD:  14 bytes
+DB_USERNAME:  13 bytes
+
+$ kubectl exec -n catsdogs catsdogs-5f7d679797-kczwd -- printenv APP_TITLE APP_COLOR LOG_LEVEL DB_USERNAME
+Cats vs Dogs - Production
+#e11d48
+info
+catsdogs_user
+
+$ kubectl exec -n catsdogs catsdogs-5f7d679797-kczwd -- cat /etc/catsdogs/app.properties
+voting.enabled=true
+voting.options=cats,dogs
+results.refresh.seconds=5
+
+$ kubectl exec -n catsdogs catsdogs-5f7d679797-kczwd -- ls -l /etc/secrets/
+total 0
+lrwxrwxrwx    1 root     root            18 Dec 14 03:26 DB_PASSWORD -> ..data/DB_PASSWORD
+lrwxrwxrwx    1 root     root            18 Dec 14 03:26 DB_USERNAME -> ..data/DB_USERNAME
+
+$ kubectl logs -n catsdogs catsdogs-5f7d679797-kczwd
+DB user loaded from Secret: catsdogs_user (password hidden)
+Cats vs Dogs v2 listening on port 3000 (storage: memory)
+

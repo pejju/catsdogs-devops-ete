@@ -1,0 +1,26 @@
+$ kubectl get deployments -n catsdogs -o wide
+NAME       READY   UP-TO-DATE   AVAILABLE   AGE     CONTAINERS   IMAGES                     SELECTOR
+catsdogs   4/4     4            4           6m59s   catsdogs     prajwalkt123/catsdogs:v2   app=catsdogs
+
+$ kubectl get pods -n catsdogs
+NAME                       READY   STATUS        RESTARTS   AGE
+catsdogs-98cf54566-6bzkm   1/1     Running       0          9s
+catsdogs-98cf54566-bgjl6   1/1     Running       0          17s
+catsdogs-98cf54566-cdd5x   1/1     Running       0          24s
+catsdogs-98cf54566-sbpqv   1/1     Running       0          32s
+catsdogs-f848597f-g2kfv    1/1     Terminating   0          6m59s
+catsdogs-f848597f-k7h7k    1/1     Terminating   0          6m59s
+catsdogs-f848597f-nvcdk    1/1     Terminating   0          47s
+catsdogs-f848597f-rqhb9    1/1     Terminating   0          47s
+
+$ kubectl get rs -n catsdogs
+NAME                 DESIRED   CURRENT   READY   AGE
+catsdogs-98cf54566   4         4         4       32s
+catsdogs-f848597f    0         0         0       6m59s
+
+$ kubectl describe deployment catsdogs -n catsdogs | grep -E 'Image:|Replicas:|StrategyType|RollingUpdateStrategy'
+Replicas:               4 desired | 4 updated | 4 total | 4 available | 0 unavailable
+StrategyType:           RollingUpdate
+RollingUpdateStrategy:  0 max unavailable, 1 max surge
+    Image:      prajwalkt123/catsdogs:v2
+

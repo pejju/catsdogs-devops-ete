@@ -1,0 +1,79 @@
+# Q2(b) - values for the kube-prometheus-stack Helm chart
+# installs: Prometheus + Alertmanager + Grafana + node-exporter + kube-state-metrics
+#   helm install monitoring prometheus-community/kube-prometheus-stack \
+#        -n monitoring --create-namespace -f monitoring/kube-prometheus-values.yaml
+
+# ---------------------------------------------------------------- Prometheus
+prometheus:
+  prometheusSpec:
+    scrapeInterval: 15s
+    evaluationInterval: 15s
+    retention: 2d
+    # pick up every PrometheusRule / ServiceMonitor, not only ones created by this chart
+    ruleSelectorNilUsesHelmValues: false
+    serviceMonitorSelectorNilUsesHelmValues: false
+    # extra scrape job for the Cats vs Dogs application (/metrics via prom-client)
+    additionalScrapeConfigs:
+      - job_name: catsdogs-app
+        metrics_path: /metrics
+        kubernetes_sd_configs:
+          - role: pod
+            namespaces:
+              names: [catsdogs]
+        relabel_configs:
+          - source_labels: [__meta_kubernetes_pod_label_app]
+            regex: catsdogs
+            action: keep
+          - source_labels: [__meta_kubernetes_pod_container_port_number]
+            regex: "3000"
+            action: keep
+          - source_labels: [__meta_kubernetes_pod_name]
+            target_label: pod
+          - source_labels: [__meta_kubernetes_namespace]
+            target_label: namespace
+
+# ---------------------------------------------------------------- Alertmanager
+alertmanager:
+  config:
+    global:
+      resolve_timeout: 2m
+    route:
+      receiver: "null"
+      group_by: [alertname, namespace]
+      group_wait: 10s
+      group_interval: 30s
+      repeat_interval: 5m
+      routes:
+        # every alert of the Cats vs Dogs app goes to the operations team
+        - receiver: ops-team-webhook
+          matchers:
+            - team = "ops"
+    receivers:
+      - name: "null"
+      - name: ops-team-webhook
+        webhook_configs:
+          - url: http://alert-webhook.monitoring.svc:5001/alert
+            send_resolved: true
+        # e-mail example (needs a real SMTP server):
+        # email_configs:
+        #   - to: ops-team@example.com
+        #     from: alertmanager@example.com
+        #     smarthost: smtp.example.com:587
+
+# ---------------------------------------------------------------- Grafana
+grafana:
+  adminPassword: admin123          # demo only
+  sidecar:
+    dashboards:
+      enabled: true
+      label: grafana_dashboard     # ConfigMaps with this label are loaded as dashboards
+
+# keep the demo light on a single-node local cluster
+kubeEtcd:
+  enabled: false
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false

@@ -1,0 +1,35 @@
+$ helm install catsdogs-release ./helm/catsdogs -n catsdogs-helm --create-namespace
+NAME: catsdogs-release
+LAST DEPLOYED: Mon Dec 14 08:57:47 2026
+NAMESPACE: catsdogs-helm
+STATUS: deployed
+REVISION: 1
+DESCRIPTION: Install complete
+TEST SUITE: None
+NOTES:
+Cats vs Dogs deployed as release "catsdogs-release" (image prajwalkt123/catsdogs:v2).
+Access it with:
+  kubectl port-forward -n catsdogs-helm svc/catsdogs-release-catsdogs 8091:80
+  then open http://localhost:8091
+
+$ helm list -n catsdogs-helm
+NAME            	NAMESPACE    	REVISION	UPDATED                              	STATUS  	CHART         	APP VERSION
+catsdogs-release	catsdogs-helm	1       	2026-12-14 08:57:47.0989412 +0530 IST	deployed	catsdogs-0.1.0	v2         
+
+$ kubectl get all -n catsdogs-helm
+NAME                                             READY   STATUS    RESTARTS   AGE
+pod/catsdogs-release-catsdogs-68fd5c8d65-cflrr   1/1     Running   0          15s
+pod/catsdogs-release-catsdogs-68fd5c8d65-jf2r2   1/1     Running   0          15s
+
+NAME                                TYPE       CLUSTER-IP    EXTERNAL-IP   PORT(S)        AGE
+service/catsdogs-release-catsdogs   NodePort   10.96.57.68   <none>        80:30081/TCP   15s
+
+NAME                                        READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/catsdogs-release-catsdogs   2/2     2            2           15s
+
+NAME                                                   DESIRED   CURRENT   READY   AGE
+replicaset.apps/catsdogs-release-catsdogs-68fd5c8d65   2         2         2       15s
+
+$ kubectl get configmap catsdogs-release-catsdogs-config -n catsdogs-helm -o jsonpath='{.data}'; echo
+{"APP_COLOR":"#0d9488","APP_TITLE":"Cats vs Dogs (Helm)","LOG_LEVEL":"info"}
+

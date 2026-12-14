@@ -1,0 +1,15 @@
+$ kubectl get pods -n catsdogs
+NAME                       READY   STATUS    RESTARTS   AGE
+catsdogs-98cf54566-6bzkm   1/1     Running   0          71s
+catsdogs-98cf54566-bgjl6   1/1     Running   0          79s
+catsdogs-98cf54566-cdd5x   1/1     Running   0          86s
+catsdogs-98cf54566-sbpqv   1/1     Running   0          94s
+
+$ curl -s http://localhost:8090/health
+{"status":"UP","version":"v2"}
+$ curl -s -X POST -H 'accept: application/json' http://localhost:8090/vote/cats
+{"cats":1,"dogs":0}
+$ curl -s -X POST -H 'accept: application/json' http://localhost:8090/vote/dogs
+{"cats":1,"dogs":1}
+$ curl -s -X POST -H 'accept: application/json' http://localhost:8090/vote/cats
+{"cats":2,"dogs":1}

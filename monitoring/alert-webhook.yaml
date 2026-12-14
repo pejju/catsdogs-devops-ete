@@ -1,0 +1,62 @@
+# Q2(b) - small webhook receiver that stands in for the operations team's
+# notification channel (Slack / Teams / e-mail). It prints every alert it receives.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: alert-webhook-code
+  namespace: monitoring
+data:
+  webhook.py: |
+    import json, datetime
+    from http.server import BaseHTTPRequestHandler, HTTPServer
+
+    class H(BaseHTTPRequestHandler):
+        def do_POST(self):
+            body = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+            now = datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+            for a in body.get('alerts', []):
+                print(f"[{now}] NOTIFICATION to ops-team: {a['status'].upper():8} "
+                      f"{a['labels'].get('alertname')} severity={a['labels'].get('severity')} "
+                      f"- {a['annotations'].get('summary')}", flush=True)
+            self.send_response(200); self.end_headers()
+        def log_message(self, *args):
+            pass
+
+    print("ops-team webhook listening on :5001", flush=True)
+    HTTPServer(('', 5001), H).serve_forever()
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: alert-webhook
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels: { app: alert-webhook }
+  template:
+    metadata:
+      labels: { app: alert-webhook }
+    spec:
+      containers:
+        - name: webhook
+          image: python:3.12-alpine
+          command: ["python", "/code/webhook.py"]
+          ports:
+            - containerPort: 5001
+          volumeMounts:
+            - { name: code, mountPath: /code }
+      volumes:
+        - name: code
+          configMap: { name: alert-webhook-code }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: alert-webhook
+  namespace: monitoring
+spec:
+  selector: { app: alert-webhook }
+  ports:
+    - port: 5001
+      targetPort: 5001

@@ -1,0 +1,57 @@
+# Q2(b) 2 - Alert rules for the Cats vs Dogs application (PrometheusRule CRD)
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: catsdogs-alerts
+  namespace: monitoring
+spec:
+  groups:
+    - name: catsdogs.rules
+      rules:
+        # 1. application unavailable: no pod of the deployment is available
+        - alert: CatsDogsAppDown
+          expr: kube_deployment_status_replicas_available{namespace="catsdogs", deployment="catsdogs"} < 1
+          for: 30s
+          labels:
+            severity: critical
+            team: ops
+          annotations:
+            summary: "Cats vs Dogs application is DOWN"
+            description: "Deployment catsdogs in namespace catsdogs has 0 available replicas for more than 30s."
+
+        # 2. application scrape target down (pod running but /metrics not answering)
+        - alert: CatsDogsTargetDown
+          expr: up{job="catsdogs-app"} == 0
+          for: 30s
+          labels:
+            severity: warning
+            team: ops
+          annotations:
+            summary: "Cats vs Dogs pod {{ $labels.pod }} is not responding"
+            description: "Prometheus cannot scrape {{ $labels.pod }}."
+
+        # 3. resource threshold: CPU above 80% of the 250m limit
+        - alert: CatsDogsHighCPU
+          expr: |
+            sum by (pod) (rate(container_cpu_usage_seconds_total{namespace="catsdogs", container="catsdogs"}[1m]))
+              / 0.25 > 0.8
+          for: 1m
+          labels:
+            severity: warning
+            team: ops
+          annotations:
+            summary: "High CPU on {{ $labels.pod }}"
+            description: "CPU usage is {{ $value | humanizePercentage }} of the container limit."
+
+        # 4. resource threshold: memory above 90% of the 128Mi limit
+        - alert: CatsDogsHighMemory
+          expr: |
+            sum by (pod) (container_memory_working_set_bytes{namespace="catsdogs", container="catsdogs"})
+              / (128 * 1024 * 1024) > 0.9
+          for: 1m
+          labels:
+            severity: warning
+            team: ops
+          annotations:
+            summary: "High memory on {{ $labels.pod }}"
+            description: "Memory usage is {{ $value | humanizePercentage }} of the container limit."

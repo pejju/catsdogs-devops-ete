@@ -1,0 +1,47 @@
+$ docker compose up -d
+ Image mongo:7 Pulling
+ ... (layer download output trimmed) ...
+ Image mongo:7 Pulled 
+ Network devops-ete_catsdogs-net Creating 
+ Network devops-ete_catsdogs-net Created 
+ Volume devops-ete_mongo-data Creating 
+ Volume devops-ete_mongo-data Created 
+ Container catsdogs-mongo Creating 
+ Container catsdogs-mongo Created 
+ Container catsdogs-app Creating 
+ Container catsdogs-app Created 
+ Container catsdogs-mongo Starting 
+ Container catsdogs-mongo Started 
+ Container catsdogs-mongo Waiting 
+ Container catsdogs-mongo Healthy 
+ Container catsdogs-app Starting 
+ Container catsdogs-app Started 
+
+$ docker compose ps
+NAME             IMAGE                      COMMAND                  SERVICE   CREATED          STATUS                             PORTS
+catsdogs-app     prajwalkt123/catsdogs:v2   "docker-entrypoint.s…"   app       50 seconds ago   Up 17 seconds (health: starting)   0.0.0.0:3001->3000/tcp, [::]:3001->3000/tcp
+catsdogs-mongo   mongo:7                    "docker-entrypoint.s…"   mongo     52 seconds ago   Up 49 seconds (healthy)            27017/tcp
+
+$ curl -s http://localhost:3001/api/results
+{"cats":2,"dogs":1}
+$ docker compose logs app --tail 5
+catsdogs-app  | Connected to MongoDB
+catsdogs-app  | Cats vs Dogs v2 listening on port 3000 (storage: mongodb)
+
+$ docker network ls --filter name=catsdogs
+NETWORK ID     NAME                      DRIVER    SCOPE
+77ae5551a041   devops-ete_catsdogs-net   bridge    local
+
+$ docker volume ls --filter name=mongo-data
+DRIVER    VOLUME NAME
+local     devops-ete_mongo-data
+
+$ docker compose restart app
+ Container catsdogs-app Restarting 
+ Container catsdogs-app Started 
+
+$ curl -s http://localhost:3001/api/results
+{"cats":2,"dogs":1}
+$ docker exec catsdogs-mongo mongosh catsdogs --quiet --eval 'db.votes.find().toArray()'
+[ { _id: 'cats', count: 2 }, { _id: 'dogs', count: 1 } ]
+
