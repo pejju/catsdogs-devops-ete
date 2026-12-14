@@ -78,6 +78,7 @@ function createApp(store = memoryStore()) {
 <div class="card"><div style="font-size:60px">🐶</div><div class="count" id="dogs">${r.dogs}</div>
 <form method="post" action="/vote/dogs"><button>Vote Dogs</button></form></div>
 <div class="meta">Version: <b>${APP_VERSION}</b> | Pod/Host: <b>${require('os').hostname()}</b> | Storage: <b>${store.kind}</b></div>
+<p style="margin-top:30px;color:#888">Made with love by the DevOps team - vote for your favourite pet!</p>
 </body></html>`);
   });
 
